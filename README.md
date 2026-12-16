@@ -1,69 +1,29 @@
 # jj
-
+A simple files search script where attached to .bashrc
 ![jj demo 1](images/jj1.png)
 ![jj demo 2](images/jj2.png)
 ![jj demo 3](images/jj3.png)
 
-**jj** is a lightweight, terminal-friendly companion to `find | grep`.
-It helps you locate files fast and jump straight into the right directory.
+## Overview
+Copy and paste this into the end of your .bashrc file to use it. With this tool, you can search for files by typing `jj “word”`; once you select the target file, you can jump directly to that directory. Additionally, in version 2, you can use `jj -d “word”` to delete all files matching the search results using `rm -rf`.
 
-## ✨ Features
+Note that fzf is required.
 
-- Fast file discovery with fuzzy matching
-- Jump directly to the selected file’s folder
-- Simple shell function, easy to add to your `.bashrc`
-- Works great in a keyboard-driven workflow
+## Usage 
+cd /home/user
 
-## 🚀 How it works
+copy and paste "jj.txt" or "jj_flesh_v.txt" contents to .bashrc
 
-1. Type `jj <keyword>`
-2. Select a result from the list
-3. `jj` automatically changes into the selected file’s directory
-4. Keep working without breaking your flow
+source .bashrc
 
-## 🖥️ Example
+## Features 
+- simple
+- fast
+- only need copy and paste to .bashrc and source .bashrc
 
-```bash
-jj notes
-```
+## Vision
+Going forward, I want to make command operations more convenient by using a single command—starting with “jj”—in conjunction with arguments, to replace commands such as “cd,” “mv,” “rm,” “cp,” and “rsync.”
 
-This will search your current tree for matching files and let you choose one interactively.
-
-## 📦 Installation
-
-Add the following function to the bottom of your `~/.bashrc`:
-
-```bash
-jj() {
-  local target
-  target=$(find . 2>/dev/null | fzf --query "$1") || { echo "cancelled"; return; }
-  echo "selected: $target"
-  if [ -d "$target" ]; then
-    cd "$target" || return
-  else
-    cd "$(dirname "$target")" || return
-  fi
-  pwd
-}
-```
-
-Then reload your shell:
-
-```bash
-source ~/.bashrc
-```
-
-## 🧰 Requirements
-
-- Linux
-- `fzf`
-
-## 🛠️ Development Environment
-
-- Linux Mint 22.3 MATE
-
-## 📄 License
-
-Please refer to `LISENCE`.
+##  License
 
 license is "[LICENSE](LICENSE)"
