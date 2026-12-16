@@ -1,0 +1,34 @@
+
+jj() {
+  local target delete_mode=0 query answer targets
+  if [ "${1:-}" = "-d" ] || [ "${1:-}" = "--delete" ]; then
+    delete_mode=1
+    shift
+  fi
+  query="$*"
+  if [ "$delete_mode" -eq 1 ]; then
+    targets=$(find . -mindepth 1 2>/dev/null | fzf --filter "$query")
+    [ -n "$targets" ] || { echo "no matches"; return; }
+    echo "Matches:"
+    printf '%s\n' "$targets"
+    read -r -p "Delete all matched items recursively? [y/N] " answer
+    case "$answer" in
+      y|Y|yes|YES)
+        printf '%s\n' "$targets" | while IFS= read -r target; do
+          rm -rf -- "$target" && echo "deleted: $target"
+        done
+        ;;
+      *) echo "cancelled" ;;
+    esac
+    return
+  fi
+  target=$(find . -mindepth 1 2>/dev/null | fzf --query "$query") || { echo "cancelled"; return; }
+  echo "selected: $target"
+  if [ -d "$target" ]; then
+    cd "$target" || return
+  else
+    cd "$(dirname "$target")" || return
+  fi
+  pwd
+}
+
