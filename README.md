@@ -4,7 +4,7 @@ A simple files search script where attached to .bashrc
 
 
 
-<img src="images/jj1.png" alt="jj demo 1" width="150"><img src="images/jj2.png" alt="jj demo 2" width="150"><img src="images/jj3.png" alt="jj demo 3" width="150">
+<img src="images/jj1.png" alt="jj demo 1" width="200"><img src="images/jj2.png" alt="jj demo 2" width="200"><img src="images/jj3.png" alt="jj demo 3" width="200">
 
 ## Overview
 Copy and paste this into the end of your .bashrc file to use it. With this tool, you can search for files by typing `jj “word”`; once you select the target file, you can jump directly to that directory. Additionally, in version 2, you can use `jj -d “word”` to delete all files matching the search results using `rm -rf`.
