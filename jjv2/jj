@@ -1,0 +1,98 @@
+  
+# Usage:
+#   jj [query...]        : fzf search, cd to selected
+#   jj man               : show this manual
+#   jj -d|--delete [q]   : delete all matches (with confirmation)
+#   jj -& w1 w2 [w3]     : AND filter (all words must match)
+#   jj -|| w1 w2 [w3]    : OR filter (any word may match)
+#   Options -d and -&/-|| can be combined: jj -d -& w1 w2
+jj() {
+  local target delete_mode=0 query answer targets mode="" list w
+  if [ "${1:-}" = "man" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    cat <<'EOF'
+JJ(1)
+
+NAME
+  jj - search the current directory and change to the selected path
+
+SYNOPSIS
+  jj [query...]
+  jj man
+  jj -d|--delete [query]
+  jj -& w1 w2 [w3]
+  jj -|| w1 w2 [w3]
+
+DESCRIPTION
+  With no options, lists entries under the current directory in fzf.
+  A directory is selected and entered; a file's directory is entered.
+
+  jj man
+      Show this manual.
+
+  jj -d|--delete [query]
+      Filter matches and delete all of them recursively after confirmation.
+
+  jj -& w1 w2 [w3]
+      Match entries containing all keywords (AND).
+
+  jj -|| w1 w2 [w3]
+      Match entries containing at least one keyword (OR).
+
+  Delete options can be combined with AND or OR, for example:
+      jj -d -& w1 w2
+EOF
+    return
+  fi
+  if [ "${1:-}" = "-d" ] || [ "${1:-}" = "--delete" ]; then
+    delete_mode=1
+    shift
+  fi
+  if [ "${1:-}" = "-&" ] || [ "${1:-}" = "-||" ]; then
+    mode="$1"
+    shift
+  fi
+  query="$*"
+  list=$(find . -mindepth 1 2>/dev/null)
+  if [ -n "$mode" ]; then
+    [ "$#" -ge 1 ] || { echo "no keywords"; return; }
+    if [ "$mode" = "-&" ]; then
+      for w in "$@"; do
+        list=$(printf '%s\n' "$list" | grep -iF -- "$w")
+      done
+    else
+      local pats=()
+      for w in "$@"; do pats+=(-e "$w"); done
+      list=$(printf '%s\n' "$list" | grep -iF "${pats[@]}")
+    fi
+    [ -n "$list" ] || { echo "no matches"; return; }
+    query=""
+  fi
+  if [ "$delete_mode" -eq 1 ]; then
+    if [ -n "$mode" ]; then
+      targets="$list"
+    else
+      targets=$(printf '%s\n' "$list" | fzf --filter "$query")
+    fi
+    [ -n "$targets" ] || { echo "no matches"; return; }
+    echo "Matches:"
+    printf '%s\n' "$targets"
+    read -r -p "Delete all matched items recursively? [y/N] " answer
+    case "$answer" in
+      y|Y|yes|YES)
+        printf '%s\n' "$targets" | while IFS= read -r target; do
+          rm -rf -- "$target" && echo "deleted: $target"
+        done
+        ;;
+      *) echo "cancelled" ;;
+    esac
+    return
+  fi
+  target=$(printf '%s\n' "$list" | fzf --query "$query") || { echo "cancelled"; return; }
+  echo "selected: $target"
+  if [ -d "$target" ]; then
+    cd "$target" || return
+  else
+    cd "$(dirname "$target")" || return
+  fi
+  pwd
+}
